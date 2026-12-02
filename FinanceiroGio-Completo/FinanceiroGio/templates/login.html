@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FinanceiroGio – Bem-vindo!</title>
+    <meta name="description" content="Organize suas finanças de forma simples e com carinho." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+
+<body>
+
+    <div class="screen center-screen">
+        <div class="card login-card">
+
+            <!-- Ícone da carteira -->
+            <div class="wallet-icon">💳</div>
+
+            <h1>Bem-vindo!</h1>
+            <p class="subtitle">Organize suas finanças de forma simples e eficiente</p>
+
+            <!-- Formulário de entrada -->
+            <form method="POST" action="/">
+                <label for="input-nome">Como você se chama?</label>
+                <input id="input-nome" class="input-field" type="text" name="nome" placeholder="Digite seu nome"
+                    autocomplete="off" autofocus required />
+                <button type="submit" class="btn-primary">Começar &rarr;</button>
+            </form>
+
+            <!-- Features em destaque -->
+            <div class="feature-icons">
+                <div class="feature-item">
+                    <div class="icon-circle">📊</div>
+                    <span>Controle Total</span>
+                </div>
+                <div class="feature-item">
+                    <div class="icon-circle">🎯</div>
+                    <span>Metas Claras</span>
+                </div>
+                <div class="feature-item">
+                    <div class="icon-circle">💰</div>
+                    <span>Economize Mais</span>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</body>
+
+</html>

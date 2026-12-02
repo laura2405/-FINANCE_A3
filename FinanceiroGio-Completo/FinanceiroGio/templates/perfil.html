@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FinanceiroGio – Seu perfil</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+
+<body>
+
+    <div class="screen center-screen">
+        <div class="card profile-card">
+
+            <!-- Cabeçalho da tela -->
+            <div class="wallet-icon" style="margin:0 auto 14px;">💳</div>
+            <h2>Olá, {{ usuario }}! 👋</h2>
+            <p class="subtitle">Vamos configurar seu perfil financeiro</p>
+
+            <!-- Formulário de configuração -->
+            <form method="POST" action="/perfil" id="form-perfil">
+
+                <!-- Campo: Renda mensal -->
+                <div class="field-group">
+                    <div class="field-label">
+                        <span>📈</span> Qual sua renda mensal?
+                    </div>
+                    <div class="prefix-input">
+                        <span class="prefix">R$</span>
+                        <input id="input-renda" type="number" name="renda" placeholder="0,00" value="300" min="0"
+                            step="0.01" oninput="atualizarResumo()" />
+                    </div>
+                    <div class="field-hint">Inclua salário, freelances e outras fontes de renda</div>
+                </div>
+
+                <!-- Campo: Meta de economia -->
+                <div class="field-group">
+                    <div class="field-label">
+                        <span>🎯</span> Quanto você quer economizar por mês?
+                    </div>
+                    <div class="number-input-wrap">
+                        <span class="prefix" style="background:#f5f3ff;border-right:1.5px solid #d9ccff;">R$</span>
+                        <input id="input-meta" type="number" name="meta" placeholder="0,00" value="20" min="0"
+                            step="0.01" oninput="atualizarResumo()" />
+                        <div class="spin-btns">
+                            <button type="button" onclick="alterarValor('input-meta', 10)">▲</button>
+                            <button type="button" onclick="alterarValor('input-meta', -10)">▼</button>
+                        </div>
+                    </div>
+                    <div class="field-hint">Defina uma meta realista para suas economias mensais</div>
+                </div>
+
+                <!-- Resumo dinâmico do perfil — só aparece quando ambos os campos estiverem preenchidos -->
+                <div class="summary-box hidden" id="resumo-perfil">
+                    <div class="summary-title">Resumo do seu perfil:</div>
+                    <div class="summary-row">
+                        <span>Renda mensal:</span>
+                        <span id="sum-renda"></span>
+                    </div>
+                    <div class="summary-row highlight">
+                        <span>Meta de economia:</span>
+                        <span id="sum-meta"></span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Porcentagem da renda:</span>
+                        <span id="sum-pct"></span>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-primary">Continuar para o Dashboard &rarr;</button>
+            </form>
+
+        </div>
+    </div>
+
+    <script>
+        /* Formata número como moeda brasileira */
+        function formatarBRL(v) {
+            return 'R$ ' + Number(v).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        /* Atualiza o resumo em tempo real enquanto o usuário digita.
+        O box de resumo só aparece quando os dois campos tiverem valor. */
+        function atualizarResumo() {
+            const renda = parseFloat(document.getElementById('input-renda').value) || 0;
+            const meta = parseFloat(document.getElementById('input-meta').value) || 0;
+            const resumo = document.getElementById('resumo-perfil');
+
+            if (renda > 0 && meta > 0) {
+                const pct = ((meta / renda) * 100).toFixed(1) + '%';
+                document.getElementById('sum-renda').textContent = formatarBRL(renda);
+                document.getElementById('sum-meta').textContent = formatarBRL(meta);
+                document.getElementById('sum-pct').textContent = pct;
+                resumo.classList.remove('hidden');
+            } else {
+                resumo.classList.add('hidden');
+            }
+        }
+
+        /* Botões de incremento/decremento da meta */
+        function alterarValor(idCampo, delta) {
+            const campo = document.getElementById(idCampo);
+            campo.value = Math.max(0, (parseFloat(campo.value) || 0) + delta);
+            atualizarResumo();
+        }
+
+        // Não inicializa o resumo — campos começam vazios
+    </script>
+</body>
+
+</html>

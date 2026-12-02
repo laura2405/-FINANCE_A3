@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FinanceiroGio – Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script
+        src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+</head>
+
+<body class="bg-app">
+
+    {# ══ HEADER ══════════════════════════════════════════ #}
+    <header class="dash-header">
+        <div class="dash-header-inner">
+            <div class="dash-header-left">
+                <div class="dash-wallet">📋</div>
+                <div>
+                    <h2>{{ saudacao }}, {{ usuario }}! 👋</h2>
+                    <p>Organize suas finanças de forma simples</p>
+                </div>
+            </div>
+            <div class="dash-header-right">
+                <button class="btn-nova-transacao" onclick="abrirModal()">+ Nova Transação</button>
+                <a href="/sair" class="settings-btn" title="Sair">⚙️</a>
+            </div>
+        </div>
+    </header>
+
+    {# ══ CONTEÚDO ════════════════════════════════════════ #}
+    <div class="dash-content">
+
+        {# — Cartões de resumo — #}
+        <div class="cards-row">
+            <div class="summary-card card-purple">
+                <div class="card-label">Saldo Total</div>
+                <div class="card-value">{{ saldo_fmt }}</div>
+                <div class="card-icon-svg">📋</div>
+            </div>
+            <div class="summary-card card-green">
+                <div class="card-label">Receitas</div>
+                <div class="card-value">{{ receitas_fmt }}</div>
+                <div class="card-icon-svg">↗</div>
+            </div>
+            <div class="summary-card card-red">
+                <div class="card-label">Despesas</div>
+                <div class="card-value">{{ despesas_fmt }}</div>
+                <div class="card-icon-svg">↙</div>
+            </div>
+        </div>
+
+        {# — Grade: Meta + Gráfico — #}
+        <div class="main-grid">
+
+            {# Painel esquerdo: Meta de economia #}
+            <div class="panel">
+                <div class="panel-title">🎯 Meta de Economia Mensal</div>
+
+                <div class="progress-label">
+                    <span>Progresso</span>
+                    <span>{{ progresso_pct }}%</span>
+                </div>
+                <div class="progress-bar-bg">
+                    <div class="progress-bar-fill" style="width:{{ progresso_pct }}%"></div>
+                </div>
+
+                <div class="meta-stats">
+                    <div class="meta-stat green">
+                        <div class="ms-label">Economizado</div>
+                        <div class="ms-value">{{ economizado_fmt }}</div>
+                    </div>
+                    <div class="meta-stat purple">
+                        <div class="ms-label">Meta</div>
+                        <div class="ms-value">{{ meta_fmt }}</div>
+                    </div>
+                </div>
+
+                {# Mensagem personalizada — estilo do reference: circulozinho + texto #}
+                <div class="motivacao-row">
+                    <div class="motivacao-circulo {{ motivacao.cor }}">{{ motivacao.emoji }}</div>
+                    <div>
+                        <div class="motivacao-titulo">{{ motivacao.titulo }}</div>
+                        <div class="motivacao-texto">{{ motivacao.texto }}</div>
+                    </div>
+                </div>
+
+                <div class="meta-footer">
+                    <span>Renda mensal</span>
+                    <span>{{ renda_fmt }}</span>
+                </div>
+                <div class="meta-footer" style="margin-top:4px;">
+                    <span>Meta representa</span>
+                    <span>{{ meta_pct_renda }}% da renda</span>
+                </div>
+            </div>
+
+            {# Painel direito: Gráfico de categorias #}
+            <div class="panel">
+                <div class="panel-title">Despesas por Categoria</div>
+                {% if cat_data %}
+                <div class="chart-wrap">
+                    <canvas id="graficoCategorias"></canvas>
+                </div>
+                <div class="chart-legend" id="legenda-grafico"></div>
+                {% else %}
+                <div class="estado-vazio">
+                    <div class="estado-vazio-emoji">📭</div>
+                    <div>Sem despesas para exibir.</div>
+                    <div class="estado-vazio-hint">Adicione uma despesa para ver o gráfico!</div>
+                </div>
+                {% endif %}
+            </div>
+
+        </div>
+
+        {# — Transações recentes — #}
+        <div class="transactions-panel">
+            <div class="panel-title" style="margin-bottom:12px;">Transações Recentes</div>
+            <div class="tx-list">
+                {% if transacoes %}
+                {% set meses = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'] %}
+                {% for t in transacoes %}
+                {% set cat_info = categorias.get(t.cat, {"icone": "📦", "cor": "#d9d9d9"}) %}
+                <div class="tx-item">
+                    <div class="tx-icon-circle {{ t.tipo }}">
+                        {% if t.tipo == 'receita' %}↗{% else %}↙{% endif %}
+                    </div>
+                    <div class="tx-details">
+                        <div class="tx-name">{{ t.desc }}</div>
+                        <div class="tx-meta">{{ t.cat }} • {{ t.data[8:10] }} de {{ meses[t.data[5:7]|int - 1] }}.</div>
+                    </div>
+                    <div class="tx-amount {{ t.tipo }}">
+                        {% if t.tipo == 'receita' %}+{% else %}-{% endif %}
+                        R$ {{ "%.2f"|format(t.valor)|replace(".", ",") }}
+                    </div>
+                    <form method="POST" action="/excluir/{{ t.id }}" style="margin-left:8px;">
+                        <button type="submit" class="btn-excluir" title="Excluir">✕</button>
+                    </form>
+                </div>
+                {% endfor %}
+                {% else %}
+                <div class="estado-vazio" style="padding:32px 0;">
+                    <div class="estado-vazio-emoji">🌱</div>
+                    <div>Nenhuma transação ainda.</div>
+                    <div class="estado-vazio-hint">Clique em <strong>+ Nova Transação</strong> para começar!</div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+    </div>
+
+    {# ══ MODAL: NOVA TRANSAÇÃO ══════════════════════════ #}
+    <div id="overlay-modal" class="modal-overlay hidden">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>Adicionar Transação</h3>
+                <button class="modal-fechar" type="button" onclick="fecharModal()">✕</button>
+            </div>
+
+            <form method="POST" action="/adicionar" id="form-transacao">
+
+                <div class="toggle-row">
+                    <button type="button" id="btn-despesa" class="toggle-btn active-despesa"
+                        onclick="definirTipo('despesa')">Despesa</button>
+                    <button type="button" id="btn-receita" class="toggle-btn"
+                        onclick="definirTipo('receita')">Receita</button>
+                </div>
+                <input type="hidden" name="tipo" id="campo-tipo" value="despesa" />
+
+                <div class="form-field">
+                    <label>Descrição</label>
+                    <input id="tx-desc" type="text" name="desc" placeholder="Ex: Supermercado, Salário..." />
+                </div>
+                <div class="form-field">
+                    <label>Valor</label>
+                    <input id="tx-valor" type="number" name="valor" placeholder="0.00" step="0.01" min="0.01" />
+                </div>
+                <div class="form-field">
+                    <label>Categoria</label>
+                    <select id="tx-cat" name="cat">
+                        <option value="">Selecione uma categoria</option>
+                        {% for nome_cat, info in categorias.items() %}
+                        <option value="{{ nome_cat }}">{{ info.icone }} {{ nome_cat }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-field">
+                    <label>Data</label>
+                    <input id="tx-data" type="date" name="data" value="{{ hoje }}" />
+                </div>
+
+                <button type="submit" class="btn-primary" style="margin-top:8px;">Adicionar Transação</button>
+            </form>
+        </div>
+    </div>
+
+    {# ══ SCRIPTS ═════════════════════════════════════════ #}
+    <script>
+        /* Dados injetados pelo servidor */
+        const dadosCategorias = {{ cat_data | tojson }};
+
+        /* ── Gráfico de pizza com rótulos externos ─────────── */
+        if (dadosCategorias.length > 0) {
+            Chart.register(ChartDataLabels);
+
+            const labels = dadosCategorias.map(c => c.cat);
+            const valores = dadosCategorias.map(c => c.valor);
+            const cores = dadosCategorias.map(c => c.cor);
+            const total = valores.reduce((a, b) => a + b, 0);
+
+            const ctx = document.getElementById('graficoCategorias').getContext('2d');
+            new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels,
+                    datasets: [{
+                        data: valores,
+                        backgroundColor: cores,
+                        borderWidth: 2,
+                        borderColor: '#fff',
+                    }],
+                },
+                options: {
+                    maintainAspectRatio: true,
+                    aspectRatio: 1,
+                    layout: { padding: 24 },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: { enabled: false },
+                        datalabels: {
+                            anchor: 'end',
+                            align: 'end',
+                            offset: 6,
+                            formatter: (val, ctx) => {
+                                const pct = Math.round(val / total * 100);
+                                return `${ctx.chart.data.labels[ctx.dataIndex]} ${pct}%`;
+                            },
+                            font: { size: 11, family: 'Inter' },
+                            color: '#555',
+                        },
+                    },
+                },
+            });
+
+            /* Legenda com bolinhas coloridas */
+            document.getElementById('legenda-grafico').innerHTML = labels.map((l, i) =>
+                `<span class="legend-item">
+        <span class="legend-dot" style="background:${cores[i]}"></span>${l}
+      </span>`
+            ).join('');
+        }
+
+        /* ── Modal ─────────────────────────────────────────── */
+        function abrirModal() {
+            document.getElementById('overlay-modal').classList.remove('hidden');
+            document.getElementById('tx-desc').value = '';
+            document.getElementById('tx-valor').value = '';
+            document.getElementById('tx-cat').value = '';
+            definirTipo('despesa');
+        }
+
+        function fecharModal() {
+            document.getElementById('overlay-modal').classList.add('hidden');
+        }
+
+        /* Fecha ao clicar fora */
+        document.getElementById('overlay-modal').addEventListener('click', e => {
+            if (e.target === document.getElementById('overlay-modal')) fecharModal();
+        });
+
+        /* ── Toggle Despesa / Receita ──────────────────────── */
+        function definirTipo(tipo) {
+            document.getElementById('campo-tipo').value = tipo;
+            document.getElementById('btn-despesa').className = 'toggle-btn' + (tipo === 'despesa' ? ' active-despesa' : '');
+            document.getElementById('btn-receita').className = 'toggle-btn' + (tipo === 'receita' ? ' active-receita' : '');
+        }
+    </script>
+
+</body>
+
+</html>

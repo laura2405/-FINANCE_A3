@@ -1,0 +1,129 @@
+{
+  "Giovana": {
+    "renda": 500.0,
+    "meta": 300.0,
+    "transacoes": [
+      {
+        "id": 7,
+        "tipo": "receita",
+        "desc": "Salário",
+        "cat": "Salário",
+        "valor": 5500.0,
+        "data": "2026-04-01"
+      },
+      {
+        "id": 8,
+        "tipo": "receita",
+        "desc": "Freelance",
+        "cat": "Extra",
+        "valor": 1200.0,
+        "data": "2026-04-03"
+      },
+      {
+        "id": 9,
+        "tipo": "despesa",
+        "desc": "Supermercado",
+        "cat": "Alimentação",
+        "valor": 450.0,
+        "data": "2026-04-02"
+      },
+      {
+        "id": 10,
+        "tipo": "despesa",
+        "desc": "Conta de Luz",
+        "cat": "Contas",
+        "valor": 180.0,
+        "data": "2026-04-05"
+      },
+      {
+        "id": 11,
+        "tipo": "despesa",
+        "desc": "Netflix",
+        "cat": "Entretenimento",
+        "valor": 55.9,
+        "data": "2026-04-06"
+      },
+      {
+        "id": 12,
+        "tipo": "despesa",
+        "desc": "Uber",
+        "cat": "Transporte",
+        "valor": 45.0,
+        "data": "2026-04-04"
+      }
+    ],
+    "proximo_id": 21,
+    "id": 2
+  },
+  "Gio": {
+    "renda": 300.0,
+    "meta": 200.0,
+    "transacoes": [],
+    "proximo_id": 21,
+    "id": 3
+  },
+  "JULIO": {
+    "id": 4,
+    "renda": 500.0,
+    "meta": 100.0,
+    "transacoes": [
+      {
+        "id": 13,
+        "tipo": "despesa",
+        "desc": "MERCADO",
+        "cat": "Alimentação",
+        "valor": 20.0,
+        "data": "2026-12-01"
+      },
+      {
+        "id": 14,
+        "tipo": "receita",
+        "desc": "SALARIO",
+        "cat": "Renda extra",
+        "valor": 200.0,
+        "data": "2026-12-01"
+      }
+    ],
+    "proximo_id": 21
+  },
+  "Diego": {
+    "id": 5,
+    "renda": 900.0,
+    "meta": 600.0,
+    "transacoes": [
+      {
+        "id": 16,
+        "tipo": "receita",
+        "desc": "Freelance",
+        "cat": "Extra",
+        "valor": 1200.0,
+        "data": "2026-04-03"
+      },
+      {
+        "id": 17,
+        "tipo": "despesa",
+        "desc": "Supermercado",
+        "cat": "Alimentação",
+        "valor": 450.0,
+        "data": "2026-04-02"
+      },
+      {
+        "id": 18,
+        "tipo": "despesa",
+        "desc": "Conta de Luz",
+        "cat": "Contas",
+        "valor": 180.0,
+        "data": "2026-04-05"
+      },
+      {
+        "id": 19,
+        "tipo": "despesa",
+        "desc": "MERCADO",
+        "cat": "Alimentação",
+        "valor": 20.0,
+        "data": "2026-12-01"
+      }
+    ],
+    "proximo_id": 20
+  }
+}
